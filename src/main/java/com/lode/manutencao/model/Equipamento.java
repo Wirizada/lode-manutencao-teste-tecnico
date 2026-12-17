@@ -79,5 +79,12 @@ public class Equipamento {
     public void setStatus(Status status) {
         this.status = status;
     }
+
+    public void alterarStatus(Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status invalido");
+        }
+        this.status = status;
+    }
 }
 
