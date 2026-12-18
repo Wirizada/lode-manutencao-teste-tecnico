@@ -10,6 +10,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -71,5 +73,18 @@ class EquipamentoServiceTest {
         Equipamento equipamento = service.registrarEquipamento("Bomba 1", "Bomba", LocalDate.now(), null);
 
         assertEquals(Status.OPERACIONAL, equipamento.getStatus());
+    }
+
+    @Test
+    void atualizarStatusDoEquipamento() {
+        UUID id = UUID.randomUUID();
+        Equipamento equipamento = new Equipamento(id, "Bomba1" , "Bomba", LocalDate.now(), Status.OPERACIONAL);
+
+        when(equipamentoRepository.findById(id)).thenReturn(Optional.of(equipamento));
+        when(equipamentoRepository.save(any(Equipamento.class))).thenReturn(equipamento);
+
+        Equipamento equipamentoAtualizado = service.atualizarEquipamento(id, "Bomba1" , "Bomba", LocalDate.now(), Status.MANUTENCAO_NECESSARIA);
+
+        assertEquals(Status.MANUTENCAO_NECESSARIA, equipamentoAtualizado.getStatus());
     }
 }
