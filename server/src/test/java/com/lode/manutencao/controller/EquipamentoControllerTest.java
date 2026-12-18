@@ -102,7 +102,7 @@ class EquipamentoControllerTest {
     }
 
     @Test
-    void deletarEquipamentoInexistenteRetorna4040() throws Exception {
+    void deletarEquipamentoInexistenteRetorna404() throws Exception {
         UUID id = UUID.randomUUID();
         doThrow(new EquipamentoNaoEncontradoException("inexistente"))
                 .when(equipamentoService).removerEquipamento(id);

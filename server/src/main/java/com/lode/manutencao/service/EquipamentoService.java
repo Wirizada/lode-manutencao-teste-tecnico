@@ -5,7 +5,6 @@ import com.lode.manutencao.model.Equipamento;
 import com.lode.manutencao.model.enums.Status;
 import com.lode.manutencao.repository.EquipamentoRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PutMapping;
 
 import java.time.LocalDate;
 import java.util.List;
