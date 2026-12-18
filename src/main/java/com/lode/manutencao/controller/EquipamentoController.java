@@ -2,6 +2,7 @@ package com.lode.manutencao.controller;
 
 import com.lode.manutencao.dto.EquipamentoRequest;
 import com.lode.manutencao.dto.EquipamentoResponse;
+import com.lode.manutencao.exception.EquipamentoNaoEncontradoException;
 import com.lode.manutencao.model.Equipamento;
 import com.lode.manutencao.service.EquipamentoService;
 import jakarta.validation.Valid;
@@ -21,7 +22,7 @@ public class EquipamentoController {
     @Autowired
     EquipamentoService equipamentoService;
 
-    @PostMapping("/adicionar")
+    @PostMapping
     public ResponseEntity<EquipamentoResponse> cadastrarEquipamento(
             @RequestBody @Valid EquipamentoRequest request) {
         try {
@@ -29,22 +30,29 @@ public class EquipamentoController {
                     equipamentoService.registrarEquipamento(request.nome(), request.tipo(),
                             request.dataInstalacao(), request.status());
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(new EquipamentoResponse(equipamento.getId(), equipamento.getNome(),
+                    .body(new EquipamentoResponse(
+                            equipamento.getId(),
+                            equipamento.getNome(),
                             equipamento.getTipo(),
-                            equipamento.getDataInstalacao(), equipamento.getStatus()));
+                            equipamento.getDataInstalacao(),
+                            equipamento.getStatus())
+                    );
         } catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage());
         }
     }
 
-    @GetMapping("/listartodos")
+    @GetMapping
     public ResponseEntity<List<EquipamentoResponse>> listarEquipamentos() {
         List<Equipamento> equipamentos = equipamentoService.listarEquipamentos();
 
         List<EquipamentoResponse> equipamentosResponse = equipamentos.stream()
-                .map(equipamento -> new EquipamentoResponse(equipamento.getId(),
-                        equipamento.getNome(), equipamento.getTipo(),
-                        equipamento.getDataInstalacao(), equipamento.getStatus()))
+                .map(equipamento -> new EquipamentoResponse(
+                        equipamento.getId(),
+                        equipamento.getNome(),
+                        equipamento.getTipo(),
+                        equipamento.getDataInstalacao(),
+                        equipamento.getStatus()))
                 .toList();
         return ResponseEntity.ok(equipamentosResponse);
     }
@@ -52,10 +60,42 @@ public class EquipamentoController {
     @GetMapping("/{id}")
     public ResponseEntity<EquipamentoResponse> getEquipamento(@PathVariable UUID id) {
         return equipamentoService.buscarEquipamentoPorId(id)
-                .map(equipamento -> new EquipamentoResponse(equipamento.getId(),
-                        equipamento.getNome(), equipamento.getTipo(),
-                        equipamento.getDataInstalacao(), equipamento.getStatus()))
+                .map(equipamento -> new EquipamentoResponse(
+                        equipamento.getId(),
+                        equipamento.getNome(),
+                        equipamento.getTipo(),
+                        equipamento.getDataInstalacao(),
+                        equipamento.getStatus()))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<EquipamentoResponse> atualizarEquipamento(@PathVariable UUID id,
+                                                                    @RequestBody @Valid EquipamentoRequest request) {
+        try {
+            Equipamento equipamentoAtualizado =
+                    equipamentoService.atualizarEquipamento(id, request.nome(), request.tipo(),
+                            request.dataInstalacao(), request.status());
+            return ResponseEntity.ok(new EquipamentoResponse(
+                    equipamentoAtualizado.getId(),
+                    equipamentoAtualizado.getNome(),
+                    equipamentoAtualizado.getTipo(),
+                    equipamentoAtualizado.getDataInstalacao(),
+                    equipamentoAtualizado.getStatus())
+            );
+        } catch (EquipamentoNaoEncontradoException exception){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, exception.getMessage());
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletarEquipamento(@PathVariable UUID id) {
+        try {
+            equipamentoService.removerEquipamento(id);
+            return ResponseEntity.noContent().build();
+        } catch (EquipamentoNaoEncontradoException exception){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, exception.getMessage());
+        }
     }
 }
