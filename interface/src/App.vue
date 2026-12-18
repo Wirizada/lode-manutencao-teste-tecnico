@@ -13,31 +13,63 @@ function formularioVazio() {
   return { nome: '', tipo: '', dataInstalacao: '', status: 'OPERACIONAL' }
 }
 
-const hoje = new Date().toLocaleDateString('pt-BR', {timeZone: 'America/Sao_Paulo'})
+const hoje = new Date().toLocaleDateString('sv-SE')
 
 onMounted(async () => {
   const response = await fetch('http://localhost:8080/equipamentos')
   equipamentos.value = await response.json()
 })
 
-async function cadastrarEquipamento() {
+const editandoId = ref(null)
+
+function iniciarEdicao(equipamento) {
+  novoEquipamento.value = {
+    nome: equipamento.nome,
+    tipo: equipamento.tipo,
+    dataInstalacao: equipamento.dataInstalacao,
+    status: equipamento.status,
+  }
+  editandoId.value = equipamento.id
   erro.value = ''
-  const response = await fetch('http://localhost:8080/equipamentos', {
-    method: 'POST',
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function cancelarEdicao() {
+  novoEquipamento.value = formularioVazio()
+  editandoId.value = null
+  erro.value = ''
+}
+
+async function enviarFormulario() {
+  erro.value = ''
+  const editando = editandoId.value !== null
+  const url = editando
+    ? `http://localhost:8080/equipamentos/${editandoId.value}`
+    : 'http://localhost:8080/equipamentos'
+
+  const response = await fetch(url, {
+    method: editando ? 'PUT' : 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(novoEquipamento.value),
   })
 
   if (!response.ok) {
-    erro.value = response.status === 400
-      ? 'Dados inválidos. Confira o nome, o tipo e a data (não pode ser no futuro).'
-      : 'Não foi possível cadastrar o equipamento.'
+    if (response.status === 400) {
+      erro.value = 'Dados inválidos. Confira o nome, o tipo e a data (não pode ser no futuro).'
+    } else if (response.status === 404) {
+      erro.value = 'Esse equipamento não existe mais. Recarregue a página.'
+    } else {
+      erro.value = 'Não foi possível salvar o equipamento.'
+    }
     return
   }
 
-  const criado = await response.json()
-  equipamentos.value = [...equipamentos.value, criado]
-  novoEquipamento.value = formularioVazio()
+  const salvo = await response.json()
+  equipamentos.value = editando
+    ? equipamentos.value.map(equipamento => (equipamento.id === salvo.id ? salvo : equipamento))
+    : [...equipamentos.value, salvo]
+
+  cancelarEdicao()
 }
 
 async function alterarStatus(id, novoStatus) {
@@ -72,8 +104,8 @@ const equipamentosFiltrados = computed(() => {
 <template>
   <h1>Equipamentos</h1>
 
-  <form class="formulario" @submit.prevent="cadastrarEquipamento">
-    <h2>Cadastrar equipamento</h2>
+  <form class="formulario" @submit.prevent="enviarFormulario">
+    <h2>{{ editandoId ? 'Editar equipamento' : 'Cadastrar equipamento' }}</h2>
 
     <label>
       Nome
@@ -99,7 +131,8 @@ const equipamentosFiltrados = computed(() => {
       </select>
     </label>
 
-    <button type="submit">Cadastrar</button>
+    <button type="submit">{{ editandoId ? 'Salvar' : 'Cadastrar' }}</button>
+    <button v-if="editandoId" type="button" class="cancelar" @click="cancelarEdicao">Cancelar</button>
     <p v-if="erro" class="erro">{{ erro }}</p>
   </form>
 
@@ -111,6 +144,7 @@ const equipamentosFiltrados = computed(() => {
       :key="equipamento.id"
       :equipamento="equipamento"
       @alterar-status="alterarStatus"
+      @editar="iniciarEdicao"
       @apagar="apagarEquipamento"
     />
   </div>
@@ -152,6 +186,8 @@ const equipamentosFiltrados = computed(() => {
   color: #fff;
   cursor: pointer;
 }
+
+.formulario .cancelar { background: #6b6b6b; }
 
 .erro { grid-column: 1 / -1; margin: 0; color: #d32f2f; font-size: 14px; }
 

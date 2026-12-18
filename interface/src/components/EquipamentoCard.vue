@@ -6,7 +6,7 @@ const props = defineProps({
   equipamento: { type: Object, required: true },
 })
 
-const emit = defineEmits(['alterar-status', 'apagar'])
+const emit = defineEmits(['alterar-status', 'editar', 'apagar'])
 
 function pedirParaApagar() {
   if (window.confirm(`Apagar o equipamento "${props.equipamento.nome}"?`)) {
@@ -42,7 +42,10 @@ const dataFormatada = computed(() => {
       </select>
     </label>
 
-    <button type="button" class="apagar" @click="pedirParaApagar">Apagar</button>
+    <div class="acoes">
+      <button type="button" class="editar" @click="emit('editar', equipamento)">Editar</button>
+      <button type="button" class="apagar" @click="pedirParaApagar">Apagar</button>
+    </div>
   </div>
 </template>
 
@@ -72,8 +75,21 @@ const dataFormatada = computed(() => {
   color: #1a1a1a;
 }
 
+.acoes { display: flex; gap: 8px; margin-top: 12px; }
+
+.editar {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #1f6feb;
+  border-radius: 6px;
+  background: transparent;
+  color: #1f6feb;
+  cursor: pointer;
+}
+.editar:hover { background: #1f6feb; color: #fff; }
+
 .apagar {
-  margin-top: 12px;
   padding: 6px 12px;
   font-size: 13px;
   font-weight: 600;
