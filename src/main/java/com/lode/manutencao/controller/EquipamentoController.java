@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@CrossOrigin(origins = "${app.cors.allowed-origin}")
 @RequestMapping("/equipamentos")
 public class EquipamentoController {
 

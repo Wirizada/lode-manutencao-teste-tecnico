@@ -10,3 +10,6 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+app:
+  cors:
+    allowed-origin: ${FRONTEND_URL:http://localhost:5173}
