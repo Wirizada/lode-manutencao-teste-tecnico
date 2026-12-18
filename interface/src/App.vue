@@ -1,11 +1,6 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-
-const classePorNivel = {
-  OPERACIONAL: 'verde',
-  MANUTENCAO_NECESSARIA: 'amarela',
-  CRITICO: 'vermelha',
-}
+import EquipamentoCard from './components/EquipamentoCard.vue'
 
 const equipamentos = ref([])
 const busca = ref('')
@@ -15,7 +10,7 @@ onMounted(async () => {
   equipamentos.value = await response.json()
 })
 
-const filteredEquipamentos = computed(() => {
+const equipamentosFiltrados = computed(() => {
   return equipamentos.value.filter(equipamento =>
     equipamento.nome.toLowerCase().includes(busca.value.toLowerCase())
   )
@@ -28,16 +23,11 @@ const filteredEquipamentos = computed(() => {
   <input class="busca" v-model="busca" placeholder="Buscar equipamento..." />
 
   <div class="grade">
-    <div
-      v-for="equipamento in filteredEquipamentos"
+    <EquipamentoCard
+      v-for="equipamento in equipamentosFiltrados"
       :key="equipamento.id"
-      :class="['card', classePorNivel[equipamento.status]]"
-    >
-      <h3>{{ equipamento.nome }}</h3>
-      <p>{{ equipamento.tipo }}</p>
-      <p>{{ equipamento.dataInstalacao }}</p>
-      <p class="status">{{ equipamento.status }}</p>
-    </div>
+      :equipamento="equipamento"
+    />
   </div>
 </template>
 
@@ -60,21 +50,4 @@ const filteredEquipamentos = computed(() => {
   gap: 16px;
   padding: 0 24px 24px;
 }
-
-.card {
-  padding: 16px;
-  border-radius: 10px;
-  border-left: 6px solid transparent;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  text-align: left;
-  color: #1a1a1a;
-}
-
-.card h3 { margin: 0 0 8px; color: #1a1a1a; }
-.card p { margin: 4px 0; color: #333; }
-.status { font-weight: 600; font-size: 14px; }
-
-.verde { background: #d4f4dd; border-left-color: #1f9d4d; }
-.amarela { background: #fff3c4; border-left-color: #d9a400; }
-.vermelha { background: #ffd6d6; border-left-color: #d32f2f; }
 </style>

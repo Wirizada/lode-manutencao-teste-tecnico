@@ -1,0 +1,51 @@
+<script setup>
+import { computed } from 'vue'
+
+const props = defineProps({
+  equipamento: { type: Object, required: true },
+})
+
+const classePorStatus = {
+  OPERACIONAL: 'verde',
+  MANUTENCAO_NECESSARIA: 'amarela',
+  CRITICO: 'vermelha',
+}
+
+const rotuloPorStatus = {
+  OPERACIONAL: 'Operacional',
+  MANUTENCAO_NECESSARIA: 'Manutenção necessária',
+  CRITICO: 'Crítico',
+}
+const dataFormatada = computed(() => {
+  const [ano, mes, dia] = props.equipamento.dataInstalacao.split('-')
+  return `${dia}/${mes}/${ano}`
+})
+</script>
+
+<template>
+  <div :class="['card', classePorStatus[equipamento.status]]">
+    <h3>{{ equipamento.nome }}</h3>
+    <p>{{ equipamento.tipo }}</p>
+    <p>Instalado em {{ dataFormatada }}</p>
+    <p class="status">{{ rotuloPorStatus[equipamento.status] }}</p>
+  </div>
+</template>
+
+<style scoped>
+.card {
+  padding: 16px;
+  border-radius: 10px;
+  border-left: 6px solid transparent;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  text-align: left;
+  color: #1a1a1a;
+}
+
+.card h3 { margin: 0 0 8px; color: #1a1a1a; }
+.card p { margin: 4px 0; color: #333; }
+.status { font-weight: 700; font-size: 18px; }
+
+.verde { background: #d4f4dd; border-left-color: #1f9d4d; }
+.amarela { background: #fff3c4; border-left-color: #d9a400; }
+.vermelha { background: #ffd6d6; border-left-color: #d32f2f; }
+</style>
