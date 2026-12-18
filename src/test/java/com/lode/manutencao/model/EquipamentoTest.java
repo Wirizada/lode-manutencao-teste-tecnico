@@ -16,6 +16,30 @@ class EquipamentoTest {
     }
 
     @Test
+    void tipoEmBrancoNaoCriaEquipamento() {
+        assertThrows(IllegalArgumentException.class, () -> new Equipamento(null, "Bomba 1", " ", LocalDate.now(), Status.OPERACIONAL));
+    }
+
+    @Test
+    void dataDeInstalacaoNoFuturoNaoCriaEquipamento() {
+        LocalDate amanha = LocalDate.now().plusDays(1);
+        assertThrows(IllegalArgumentException.class, () -> new Equipamento(null, "Bomba 1", "Bomba", amanha, Status.OPERACIONAL));
+    }
+
+    @Test
+    void dataDeInstalacaoNoPassadoEPermitida() {
+        LocalDate passado = LocalDate.of(2020, 5, 10);
+        Equipamento equipamento = new Equipamento(null, "Bomba 1", "Bomba", passado, Status.OPERACIONAL);
+        assertEquals(passado, equipamento.getDataInstalacao());
+    }
+
+    @Test
+    void statusNaoInformadoComecaOperacional() {
+        Equipamento equipamento = new Equipamento(null, "Bomba 1", "Bomba", LocalDate.now(), null);
+        assertEquals(Status.OPERACIONAL, equipamento.getStatus());
+    }
+
+    @Test
     void naoAlterarStatusNulo() {
         Equipamento equipamento = new Equipamento(UUID.randomUUID(), "Bomba 1", "Bomba", LocalDate.now(), null);
         assertThrows(IllegalArgumentException.class, () -> equipamento.alterarStatus(null));
