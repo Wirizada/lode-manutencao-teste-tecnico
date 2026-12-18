@@ -1,11 +1,18 @@
 <script setup>
 import { computed } from 'vue'
+import { rotuloPorStatus } from '../status.js'
 
 const props = defineProps({
   equipamento: { type: Object, required: true },
 })
 
-const emit = defineEmits(['alterar-status'])
+const emit = defineEmits(['alterar-status', 'apagar'])
+
+function pedirParaApagar() {
+  if (window.confirm(`Apagar o equipamento "${props.equipamento.nome}"?`)) {
+    emit('apagar', props.equipamento.id)
+  }
+}
 
 const classePorStatus = {
   OPERACIONAL: 'verde',
@@ -13,11 +20,6 @@ const classePorStatus = {
   CRITICO: 'vermelha',
 }
 
-const rotuloPorStatus = {
-  OPERACIONAL: 'Operacional',
-  MANUTENCAO_NECESSARIA: 'Manutenção necessária',
-  CRITICO: 'Crítico',
-}
 const dataFormatada = computed(() => {
   const [ano, mes, dia] = props.equipamento.dataInstalacao.split('-')
   return `${dia}/${mes}/${ano}`
@@ -39,6 +41,8 @@ const dataFormatada = computed(() => {
         </option>
       </select>
     </label>
+
+    <button type="button" class="apagar" @click="pedirParaApagar">Apagar</button>
   </div>
 </template>
 
@@ -67,6 +71,19 @@ const dataFormatada = computed(() => {
   background: #fff;
   color: #1a1a1a;
 }
+
+.apagar {
+  margin-top: 12px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #d32f2f;
+  border-radius: 6px;
+  background: transparent;
+  color: #d32f2f;
+  cursor: pointer;
+}
+.apagar:hover { background: #d32f2f; color: #fff; }
 
 .verde { background: #d4f4dd; border-left-color: #1f9d4d; }
 .amarela { background: #fff3c4; border-left-color: #d9a400; }
