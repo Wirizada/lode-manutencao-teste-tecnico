@@ -1,5 +1,6 @@
 package com.lode.manutencao.service;
 
+import com.lode.manutencao.exception.EquipamentoNaoEncontradoException;
 import com.lode.manutencao.model.Equipamento;
 import com.lode.manutencao.model.enums.Status;
 import com.lode.manutencao.repository.EquipamentoRepository;
@@ -86,5 +87,41 @@ class EquipamentoServiceTest {
         Equipamento equipamentoAtualizado = service.atualizarEquipamento(id, "Bomba1" , "Bomba", LocalDate.now(), Status.MANUTENCAO_NECESSARIA);
 
         assertEquals(Status.MANUTENCAO_NECESSARIA, equipamentoAtualizado.getStatus());
+    }
+
+    @Test
+    void atualizarStatusTrocaSomenteOStatus() {
+        UUID id = UUID.randomUUID();
+        Equipamento equipamento = new Equipamento(id, "Bomba 1", "Bomba", LocalDate.of(2020, 5, 10), Status.OPERACIONAL);
+
+        when(equipamentoRepository.findById(id)).thenReturn(Optional.of(equipamento));
+        when(equipamentoRepository.save(any(Equipamento.class))).then(returnsFirstArg());
+
+        Equipamento atualizado = service.atualizarStatus(id, Status.CRITICO);
+
+        assertEquals(Status.CRITICO, atualizado.getStatus());
+        assertEquals("Bomba 1", atualizado.getNome());
+        assertEquals("Bomba", atualizado.getTipo());
+        assertEquals(LocalDate.of(2020, 5, 10), atualizado.getDataInstalacao());
+    }
+
+    @Test
+    void atualizarStatusSemStatusNaoSalva() {
+        UUID id = UUID.randomUUID();
+
+        assertThrows(IllegalArgumentException.class, () -> service.atualizarStatus(id, null));
+
+        verify(equipamentoRepository, never()).save(any());
+    }
+
+    @Test
+    void atualizarStatusDeEquipamentoInexistenteLancaExcecao() {
+        UUID id = UUID.randomUUID();
+        when(equipamentoRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(EquipamentoNaoEncontradoException.class,
+                () -> service.atualizarStatus(id, Status.CRITICO));
+
+        verify(equipamentoRepository, never()).save(any());
     }
 }

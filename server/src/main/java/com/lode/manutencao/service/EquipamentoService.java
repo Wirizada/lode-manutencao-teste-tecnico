@@ -60,6 +60,20 @@ public class EquipamentoService {
         return equipamentoRepository.save(equipamentoExistente);
     }
 
+    public Equipamento atualizarStatus(UUID id, Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status invalido");
+        }
+
+        Equipamento equipamento = equipamentoRepository.findById(id)
+                .orElseThrow(() -> new EquipamentoNaoEncontradoException(
+                        "Equipamento com ID: " + id + " não existente"));
+
+        equipamento.setStatus(status);
+
+        return equipamentoRepository.save(equipamento);
+    }
+
     public void removerEquipamento(UUID id) {
         if (!equipamentoRepository.existsById(id)) {
             throw new EquipamentoNaoEncontradoException("Equipamento com ID: " + id +" não existente");

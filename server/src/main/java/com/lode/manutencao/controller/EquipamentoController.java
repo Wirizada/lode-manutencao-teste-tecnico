@@ -2,6 +2,7 @@ package com.lode.manutencao.controller;
 
 import com.lode.manutencao.dto.EquipamentoRequest;
 import com.lode.manutencao.dto.EquipamentoResponse;
+import com.lode.manutencao.dto.StatusRequest;
 import com.lode.manutencao.exception.EquipamentoNaoEncontradoException;
 import com.lode.manutencao.model.Equipamento;
 import com.lode.manutencao.service.EquipamentoService;
@@ -86,6 +87,23 @@ public class EquipamentoController {
                     equipamentoAtualizado.getStatus())
             );
         } catch (EquipamentoNaoEncontradoException exception){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, exception.getMessage());
+        }
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<EquipamentoResponse> atualizarStatus(@PathVariable UUID id,
+                                                               @RequestBody @Valid StatusRequest request) {
+        try {
+            Equipamento equipamento = equipamentoService.atualizarStatus(id, request.status());
+            return ResponseEntity.ok(new EquipamentoResponse(
+                    equipamento.getId(),
+                    equipamento.getNome(),
+                    equipamento.getTipo(),
+                    equipamento.getDataInstalacao(),
+                    equipamento.getStatus())
+            );
+        } catch (EquipamentoNaoEncontradoException exception) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, exception.getMessage());
         }
     }

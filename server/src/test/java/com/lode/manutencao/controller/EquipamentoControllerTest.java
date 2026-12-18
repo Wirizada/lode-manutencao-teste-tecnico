@@ -62,6 +62,46 @@ class EquipamentoControllerTest {
     }
 
     @Test
+    void atualizarStatusRetorna200ComOStatusNovo() throws Exception {
+        UUID id = UUID.randomUUID();
+        Equipamento atualizado =
+                new Equipamento(id, "Bomba 1", "Bomba", LocalDate.of(2020, 5, 10), Status.CRITICO);
+        when(equipamentoService.atualizarStatus(id, Status.CRITICO)).thenReturn(atualizado);
+
+        mockMvc.perform(patch("/equipamentos/" + id + "/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"status":"CRITICO"}
+                            """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CRITICO"));
+    }
+
+    @Test
+    void atualizarStatusInexistenteRetorna404() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(equipamentoService.atualizarStatus(eq(id), any()))
+                .thenThrow(new EquipamentoNaoEncontradoException("inexistente"));
+
+        mockMvc.perform(patch("/equipamentos/" + id + "/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"status":"CRITICO"}
+                            """))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void atualizarStatusSemStatusRetorna400() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        mockMvc.perform(patch("/equipamentos/" + id + "/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void deletarEquipamentoInexistenteRetorna4040() throws Exception {
         UUID id = UUID.randomUUID();
         doThrow(new EquipamentoNaoEncontradoException("inexistente"))
