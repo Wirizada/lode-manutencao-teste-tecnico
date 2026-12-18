@@ -10,6 +10,21 @@ onMounted(async () => {
   equipamentos.value = await response.json()
 })
 
+async function alterarStatus(id, novoStatus) {
+  const response = await fetch(`http://localhost:8080/equipamentos/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: novoStatus }),
+  })
+  if (!response.ok) return
+
+  // Troco só o item alterado: o Vue percebe a mudança e redesenha o card com a cor nova.
+  const atualizado = await response.json()
+  equipamentos.value = equipamentos.value.map(equipamento =>
+    equipamento.id === atualizado.id ? atualizado : equipamento
+  )
+}
+
 const equipamentosFiltrados = computed(() => {
   return equipamentos.value.filter(equipamento =>
     equipamento.nome.toLowerCase().includes(busca.value.toLowerCase())
@@ -27,6 +42,7 @@ const equipamentosFiltrados = computed(() => {
       v-for="equipamento in equipamentosFiltrados"
       :key="equipamento.id"
       :equipamento="equipamento"
+      @alterar-status="alterarStatus"
     />
   </div>
 </template>

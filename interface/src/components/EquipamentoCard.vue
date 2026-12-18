@@ -5,6 +5,8 @@ const props = defineProps({
   equipamento: { type: Object, required: true },
 })
 
+const emit = defineEmits(['alterar-status'])
+
 const classePorStatus = {
   OPERACIONAL: 'verde',
   MANUTENCAO_NECESSARIA: 'amarela',
@@ -28,6 +30,15 @@ const dataFormatada = computed(() => {
     <p>{{ equipamento.tipo }}</p>
     <p>Instalado em {{ dataFormatada }}</p>
     <p class="status">{{ rotuloPorStatus[equipamento.status] }}</p>
+
+    <label class="alterar">
+      Alterar status
+      <select :value="equipamento.status" @change="emit('alterar-status', equipamento.id, $event.target.value)">
+        <option v-for="(rotulo, valor) in rotuloPorStatus" :key="valor" :value="valor">
+          {{ rotulo }}
+        </option>
+      </select>
+    </label>
   </div>
 </template>
 
@@ -44,6 +55,18 @@ const dataFormatada = computed(() => {
 .card h3 { margin: 0 0 8px; color: #1a1a1a; }
 .card p { margin: 4px 0; color: #333; }
 .status { font-weight: 700; font-size: 18px; }
+
+.alterar { display: block; margin-top: 12px; font-size: 13px; color: #333; }
+.alterar select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  background: #fff;
+  color: #1a1a1a;
+}
 
 .verde { background: #d4f4dd; border-left-color: #1f9d4d; }
 .amarela { background: #fff3c4; border-left-color: #d9a400; }
