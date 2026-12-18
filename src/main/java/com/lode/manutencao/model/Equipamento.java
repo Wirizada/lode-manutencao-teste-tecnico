@@ -34,15 +34,11 @@ public class Equipamento {
     private Status status;
 
     public Equipamento(UUID id, String nome, String tipo, LocalDate dataInstalacao, Status status) {
-        validarNome(nome);
-        validarTipo(tipo);
-        validarDataInstalacao(dataInstalacao);
-
         this.id = id;
         this.nome = nome;
         this.tipo = tipo;
         this.dataInstalacao = dataInstalacao;
-        this.status = status == null ? Status.OPERACIONAL : status;
+        this.status = status;
     }
 
     public Equipamento() {}
@@ -56,7 +52,6 @@ public class Equipamento {
     }
 
     public void setNome(String nome) {
-        validarNome(nome);
         this.nome = nome;
     }
 
@@ -65,7 +60,6 @@ public class Equipamento {
     }
 
     public void setTipo(String tipo) {
-        validarTipo(tipo);
         this.tipo = tipo;
     }
 
@@ -74,7 +68,6 @@ public class Equipamento {
     }
 
     public void setDataInstalacao(LocalDate dataInstalacao) {
-        validarDataInstalacao(dataInstalacao);
         this.dataInstalacao = dataInstalacao;
     }
 
@@ -83,32 +76,7 @@ public class Equipamento {
     }
 
     public void setStatus(Status status) {
-        alterarStatus(status);
-    }
-
-    public void alterarStatus(Status status) {
-        if (status == null) {
-            throw new IllegalArgumentException("Status invalido");
-        }
         this.status = status;
-    }
-
-    private static void validarNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Nome invalido");
-        }
-    }
-
-    private static void validarTipo(String tipo) {
-        if (tipo == null || tipo.isBlank()) {
-            throw new IllegalArgumentException("Tipo invalido");
-        }
-    }
-
-    private static void validarDataInstalacao(LocalDate dataInstalacao) {
-        if (dataInstalacao == null || dataInstalacao.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException("Data de instalacao invalida");
-        }
     }
 }
 

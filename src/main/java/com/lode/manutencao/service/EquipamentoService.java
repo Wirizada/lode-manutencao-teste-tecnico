@@ -19,6 +19,16 @@ public class EquipamentoService {
     public Equipamento registrarEquipamento(String nome, String tipo,
                                             LocalDate dataInstalacao,
                                             Status status) {
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome invalido");
+        }
+        if (tipo == null || tipo.isBlank()) {
+            throw new IllegalArgumentException("Tipo invalido");
+        }
+        if (dataInstalacao == null || dataInstalacao.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Data de instalacao invalida");
+        }
+
         Equipamento equipamento = new Equipamento();
 
         equipamento.setNome(nome);
@@ -28,5 +38,4 @@ public class EquipamentoService {
 
         return equipamentoRepository.save(equipamento);
     }
-
 }
