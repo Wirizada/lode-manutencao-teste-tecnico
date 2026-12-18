@@ -3,10 +3,10 @@ package com.lode.manutencao.controller;
 import com.lode.manutencao.model.Equipamento;
 import com.lode.manutencao.model.enums.Status;
 import com.lode.manutencao.service.EquipamentoService;
-import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -35,8 +35,8 @@ class EquipamentoControllerTest {
                         LocalDate.of(2026,12,18), Status.OPERACIONAL);
         when(equipamentoService.registrarEquipamento(any(), any(), any(), any())).thenReturn(equipamentoSalvo);
 
-        mockMvc.perform(post("/equipamento")
-        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+        mockMvc.perform(post("/equipamentos/adicionar")
+        .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                             {"nome":"Tubulação","tipo":"Tubo de 2 metros","dataInstalacao":"2026-12-18"}
                             """))

@@ -7,28 +7,55 @@ import com.lode.manutencao.service.EquipamentoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+import java.util.UUID;
+
 @RestController
-@RequestMapping("/equipamento")
+@RequestMapping("/equipamentos")
 public class EquipamentoController {
 
     @Autowired
     EquipamentoService equipamentoService;
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public EquipamentoResponse cadastrarEquipamento(
+    @PostMapping("/adicionar")
+    public ResponseEntity<EquipamentoResponse> cadastrarEquipamento(
             @RequestBody @Valid EquipamentoRequest request) {
         try {
-            Equipamento equipamento = equipamentoService.registrarEquipamento(request.nome(), request.tipo(), request.dataInstalacao(), request.status());
-            return new EquipamentoResponse(equipamento.getId(), equipamento.getNome(),
-                    equipamento.getDataInstalacao(), equipamento.getStatus());
+            Equipamento equipamento =
+                    equipamentoService.registrarEquipamento(request.nome(), request.tipo(),
+                            request.dataInstalacao(), request.status());
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(new EquipamentoResponse(equipamento.getId(), equipamento.getNome(),
+                            equipamento.getTipo(),
+                            equipamento.getDataInstalacao(), equipamento.getStatus()));
         } catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage());
-        }  catch (Exception exception) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, exception.getMessage());
         }
+    }
+
+    @GetMapping("/listartodos")
+    public ResponseEntity<List<EquipamentoResponse>> listarEquipamentos() {
+        List<Equipamento> equipamentos = equipamentoService.listarEquipamentos();
+
+        List<EquipamentoResponse> equipamentosResponse = equipamentos.stream()
+                .map(equipamento -> new EquipamentoResponse(equipamento.getId(),
+                        equipamento.getNome(), equipamento.getTipo(),
+                        equipamento.getDataInstalacao(), equipamento.getStatus()))
+                .toList();
+        return ResponseEntity.ok(equipamentosResponse);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<EquipamentoResponse> getEquipamento(@PathVariable UUID id) {
+        return equipamentoService.buscarEquipamentoPorId(id)
+                .map(equipamento -> new EquipamentoResponse(equipamento.getId(),
+                        equipamento.getNome(), equipamento.getTipo(),
+                        equipamento.getDataInstalacao(), equipamento.getStatus()))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

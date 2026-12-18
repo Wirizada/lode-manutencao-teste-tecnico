@@ -8,6 +8,7 @@ import java.util.UUID;
 public record EquipamentoResponse(
         UUID id,
         String nome,
+        String tipo,
         LocalDate dataInstalacao,
         Status status
 ) {
